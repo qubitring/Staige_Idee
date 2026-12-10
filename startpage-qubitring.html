@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f2f4">
+  <title>QubitRing · Operations</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --wine: #ff551f;
+      --wine-dark: #ea4614;
+      --wine-soft: #f05a2a;
+      --paper: #f1f2f4;
+      --panel: #ffffff;
+      --ink: #17191c;
+      --muted: #70757d;
+      --line: #e0e2e5;
+      --teal: #167668;
+      --teal-soft: #e4f2ee;
+      --amber: #df671d;
+      --amber-soft: #fff0e8;
+      --red: #b14349;
+      --red-soft: #f8e9e7;
+      --shadow: 0 8px 24px rgb(24 31 40 / 8%);
+      font-family: Arial, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgb(255 255 255 / 55%), transparent 55%),
+        var(--paper);
+    }
+
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #ff8a61;
+      outline-offset: 3px;
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 3;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      padding: 0 4.2vw;
+      color: #fff8f1;
+      background: var(--wine);
+      box-shadow: 0 4px 18px rgb(49 10 16 / 13%);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid rgb(255 246 235 / 65%);
+      border-radius: 13px;
+      color: #f2d9c8;
+      font-family: Georgia, serif;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 760;
+      letter-spacing: .18em;
+    }
+
+    .brand-name span {
+      display: block;
+      margin-top: 4px;
+      color: #d7b6ac;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .22em;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .system-state { display: flex; align-items: center; gap: 9px; color: #ead9d2; font-size: 12px; }
+    .state-dot { width: 8px; height: 8px; border-radius: 50%; background: #7bc8aa; box-shadow: 0 0 0 4px rgb(123 200 170 / 15%); }
+    .avatar {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid rgb(255 246 235 / 35%);
+      border-radius: 50%;
+      color: #fff8f1;
+      background: rgb(255 255 255 / 9%);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100vh - 78px); }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding: 33px 16px 20px;
+      border-right: 1px solid var(--line);
+      background: rgb(255 252 248 / 74%);
+    }
+    .nav-group { display: grid; gap: 5px; }
+    .nav-label {
+      margin: 0 12px 8px;
+      color: #a08e87;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 9px;
+      color: #665958;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 560;
+    }
+    .nav-item:hover { background: #f4eae4; }
+    .nav-item.active { color: var(--wine); background: #efe2dc; font-weight: 720; }
+    .nav-icon { display: grid; width: 19px; place-items: center; color: var(--wine-soft); font-size: 16px; }
+    .sidebar-foot { margin-top: auto; padding: 14px 12px 2px; color: #a08e87; font-size: 11px; line-height: 1.65; }
+
+    main { min-width: 0; padding: 39px clamp(22px, 4vw, 62px) 42px; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 27px; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      color: var(--wine);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 27px; height: 2px; background: var(--wine); content: ""; }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 4vw, 51px);
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+    .date-label { padding-bottom: 4px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+    .welcome-banner {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      overflow: hidden;
+      min-height: 125px;
+      margin-bottom: 22px;
+      padding: 24px 29px;
+      border: 1px solid rgb(255 255 255 / 40%);
+      border-radius: 13px;
+      color: #fff8f1;
+      background:
+        radial-gradient(circle at 82% 55%, rgb(235 197 164 / 22%), transparent 14rem),
+        linear-gradient(110deg, var(--wine-dark), var(--wine) 58%, #713139);
+      box-shadow: var(--shadow);
+    }
+    .welcome-banner::after {
+      position: absolute;
+      right: 16%;
+      width: 195px;
+      height: 195px;
+      border: 1px solid rgb(250 229 211 / 22%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px rgb(250 229 211 / 5%), 0 0 0 48px rgb(250 229 211 / 5%);
+      content: "";
+      pointer-events: none;
+    }
+    .welcome-copy, .banner-date { position: relative; z-index: 1; }
+    .welcome-copy small { display: block; margin-bottom: 7px; color: #dfbbb0; font-size: 10px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; }
+    .welcome-copy strong { font-family: Georgia, "Times New Roman", serif; font-size: clamp(21px, 2.4vw, 29px); font-weight: 500; letter-spacing: -.025em; }
+    .welcome-copy p { margin: 8px 0 0; color: #e4cac2; font-size: 12px; }
+    .banner-date { min-width: 115px; text-align: right; }
+    .banner-date strong { display: block; font-size: 27px; font-weight: 650; letter-spacing: -.04em; }
+    .banner-date span { color: #e4cac2; font-size: 11px; }
+
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 23px; }
+    .metric {
+      min-height: 100px;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel);
+      box-shadow: 0 5px 16px rgb(68 30 30 / 3%);
+    }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+    .metric-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .metric-icon { color: var(--wine-soft); font-size: 16px; }
+    .metric-value { font-family: Georgia, serif; font-size: 28px; letter-spacing: -.035em; }
+    .metric-note { margin-left: 8px; color: var(--muted); font-size: 10px; }
+    .metric-note.good { color: var(--teal); }
+
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .75fr); align-items: start; gap: 18px; }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 8px 25px rgb(68 30 30 / 4%); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 21px 16px; }
+    .card-title { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 500; letter-spacing: -.025em; }
+    .card-kicker { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .event-controls { display: flex; align-items: center; gap: 8px; }
+    .count-control { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .count-control select {
+      min-height: 34px;
+      padding: 0 28px 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--wine);
+      background: #fffdfa;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .filters { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 0 21px 15px; }
+    .filter-chip { flex: 0 0 auto; padding: 7px 11px; border: 1px solid transparent; border-radius: 99px; color: #766966; background: #f6f1ed; font-size: 10px; font-weight: 650; }
+    .filter-chip:hover { border-color: #dac8bc; }
+    .filter-chip.selected { border-color: #d6b7aa; color: var(--wine); background: #f4e8e1; }
+    .search { width: min(185px, 28vw); min-height: 33px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: #fffdfa; font-size: 11px; }
+
+    .event-list { border-top: 1px solid var(--line); }
+    .event-row {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 83px;
+      padding: 13px 21px;
+      border-bottom: 1px solid #f0e8e2;
+      transition: background .16s ease;
+    }
+    .event-row:last-child { border-bottom: 0; }
+    .event-row:hover { background: #fcf8f4; }
+    .rank { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: #846c66; background: #fbf7f3; font-size: 11px; font-weight: 750; }
+    .event-main { min-width: 0; }
+    .event-title-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .event-title { overflow: hidden; color: #302525; font-size: 12px; font-weight: 720; text-overflow: ellipsis; white-space: nowrap; }
+    .priority { flex: 0 0 auto; padding: 3px 6px; border-radius: 4px; font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .priority.high { color: var(--red); background: var(--red-soft); }
+    .priority.medium { color: #94600e; background: var(--amber-soft); }
+    .priority.low { color: #5b6d64; background: #eaf0eb; }
+    .event-meta { display: flex; flex-wrap: wrap; gap: 6px 13px; margin-top: 7px; color: var(--muted); font-size: 10px; }
+    .event-meta span { display: inline-flex; align-items: center; gap: 5px; }
+    .event-meta .mini-icon { color: #a78d80; }
+    .event-end { display: grid; justify-items: end; gap: 8px; }
+    .event-time { color: #665957; font-size: 10px; white-space: nowrap; }
+    .status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 99px; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.open { color: #96620d; background: var(--amber-soft); }
+    .status.confirmed { color: var(--teal); background: var(--teal-soft); }
+    .status.false-alarm { color: #6f6a68; background: #f0eeec; }
+    .empty-state { padding: 42px 20px; color: var(--muted); text-align: center; font-size: 12px; }
+    .list-footer { display: flex; justify-content: space-between; gap: 10px; padding: 13px 21px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .list-footer strong { color: var(--wine); font-weight: 700; }
+
+    .right-column { display: grid; gap: 17px; }
+    .activity-card { padding: 20px; }
+    .activity-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .activity-heading .card-title { font-size: 20px; }
+    .period-tag { padding: 5px 7px; border-radius: 5px; color: var(--wine); background: #f4e8e1; font-size: 9px; font-weight: 750; }
+    .chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 121px; margin-top: 20px; padding: 5px 1px 0; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 37px, #f1e9e3 38px); }
+    .bar-group { display: flex; flex: 1; align-items: center; flex-direction: column; justify-content: flex-end; height: 100%; gap: 7px; }
+    .bar { width: min(24px, 70%); min-height: 7px; border-radius: 5px 5px 1px 1px; background: linear-gradient(180deg, #a7585c, var(--wine)); opacity: .85; }
+    .bar.today { background: linear-gradient(180deg, #d2a27d, #a66a55); }
+    .bar-label { padding-bottom: 8px; color: #968580; font-size: 9px; }
+    .activity-legend { display: flex; justify-content: space-between; margin-top: 13px; color: var(--muted); font-size: 10px; }
+    .activity-legend strong { color: var(--ink); font-size: 12px; }
+
+    .system-card { padding: 19px 20px; }
+    .system-card .card-title { font-size: 19px; }
+    .system-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 0; border-bottom: 1px solid #f0e8e2; color: #665957; font-size: 11px; }
+    .system-row:last-child { padding-bottom: 1px; border-bottom: 0; }
+    .system-value { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); font-weight: 700; }
+    .system-value .state-dot { width: 6px; height: 6px; box-shadow: none; }
+    .demo-note { margin: 18px 0 0; padding: 11px 12px; border-left: 2px solid #c58b74; color: #766966; background: #f8f1eb; font-size: 10px; line-height: 1.5; }
+
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 190px minmax(0, 1fr); }
+      .content-grid { grid-template-columns: minmax(0, 1fr); }
+      .right-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .topbar { min-height: 66px; padding: 0 18px; }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand-name { font-size: 11px; }
+      .system-state { display: none; }
+      .layout { display: block; min-height: calc(100vh - 66px); }
+      .sidebar { display: flex; flex-direction: row; gap: 6px; overflow-x: auto; padding: 9px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .nav-group { display: flex; flex: 0 0 auto; }
+      .nav-label, .sidebar-foot { display: none; }
+      .nav-item { min-height: 36px; padding: 0 11px; font-size: 11px; }
+      .nav-icon { width: auto; }
+      main { padding: 27px 16px 32px; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 9px; }
+      .date-label { padding: 0; }
+      .welcome-banner { min-height: 116px; padding: 20px; }
+      .welcome-banner::after { right: 2%; }
+      .banner-date { min-width: 75px; }
+      .banner-date strong { font-size: 22px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .metric { min-height: 90px; padding: 14px; }
+      .metric-value { font-size: 25px; }
+      .card-header { align-items: flex-start; flex-direction: column; padding: 17px 15px 13px; }
+      .event-controls { width: 100%; justify-content: space-between; }
+      .filters { padding: 0 15px 13px; }
+      .search { width: 125px; }
+      .event-row { grid-template-columns: 29px minmax(0, 1fr); gap: 9px; padding: 12px 14px; }
+      .rank { width: 27px; height: 27px; }
+      .event-end { grid-column: 2; display: flex; justify-content: space-between; justify-items: initial; }
+      .right-column { grid-template-columns: minmax(0, 1fr); }
+      .list-footer { padding: 12px 15px; }
+    }
+    @media (max-width: 390px) {
+      .brand-name { letter-spacing: .11em; }
+      .welcome-banner { align-items: flex-start; }
+      .banner-date { padding-top: 5px; }
+      .banner-date span { font-size: 9px; }
+      .event-title-line { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .event-meta { gap: 5px 9px; }
+    }
+
+    .topbar {
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 2px 9px rgb(24 31 40 / 10%);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      border-color: #ffd1c2;
+      border-radius: 9px;
+      color: var(--wine);
+      font-family: Arial, sans-serif;
+    }
+    .brand-name span, .system-state { color: #737982; }
+    .avatar {
+      border-color: var(--line);
+      color: #343940;
+      background: #f6f7f8;
+    }
+    .sidebar { background: #fff; }
+    .nav-label, .sidebar-foot { color: #7d838b; }
+    .nav-item { color: #464b52; }
+    .nav-item:hover { background: #f5f6f7; }
+    .nav-item.active { color: #e94b1b; background: #fff0e9; }
+    h1, .card-title, .metric-value, .welcome-copy strong { font-family: Arial, "Segoe UI", sans-serif; }
+    h1 { font-weight: 650; letter-spacing: -.035em; }
+    .welcome-banner {
+      border: 1px solid #e0e2e5;
+      border-left: 4px solid var(--wine);
+      border-radius: 10px;
+      color: var(--ink);
+      background: linear-gradient(110deg, #fff, #f8f9fa 70%, #f1f3f5);
+      box-shadow: var(--shadow);
+    }
+    .welcome-banner::after {
+      border-color: rgb(90 99 110 / 10%);
+      box-shadow: 0 0 0 22px rgb(90 99 110 / 4%), 0 0 0 48px rgb(90 99 110 / 3%);
+    }
+    .welcome-copy small { color: var(--wine); }
+    .welcome-copy strong { font-weight: 650; }
+    .welcome-copy p, .banner-date span { color: #68707a; }
+    .metric { box-shadow: 0 2px 9px rgb(24 31 40 / 5%); }
+    .card { border-radius: 10px; box-shadow: 0 3px 12px rgb(24 31 40 / 6%); }
+    .card-title { font-weight: 700; }
+    .filter-chip { border-radius: 7px; color: #626871; background: #f1f2f4; }
+    .filter-chip:hover { border-color: #ffb79d; }
+    .filter-chip.selected { border-color: #ff9a76; color: #e94b1b; background: #fff0e9; }
+    .search, .count-control select { background: #fff; }
+    .event-row:hover { background: #f8f9fa; }
+    .rank { color: #626871; background: #f6f7f8; }
+    .event-title { color: #262a30; }
+    .event-meta .mini-icon { color: #8a9098; }
+    .event-time, .system-row { color: #555b63; }
+    .period-tag { color: #e94b1b; background: #fff0e9; }
+    .bar { background: linear-gradient(180deg, #ff906c, var(--wine)); opacity: .9; }
+    .bar.today { background: linear-gradient(180deg, #ffb18e, #f05a2a); }
+    .demo-note { border-left-color: #ff855d; color: #626871; background: #f5f6f7; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="QubitRing Operations">
+      <span class="brand-mark" aria-hidden="true">Q</span>
+      <span class="brand-name">QUBITRING <span>OPERATIONS DESK</span></span>
+    </a>
+    <div class="topbar-right">
+      <div class="system-state"><span class="state-dot" aria-hidden="true"></span>System betriebsbereit</div>
+      <button class="avatar" type="button" aria-label="Profil von Martin Kunze">MK</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Hauptnavigation">
+      <nav class="nav-group" aria-label="Betrieb">
+        <p class="nav-label">Betrieb</p>
+        <button class="nav-item active" type="button"><span class="nav-icon" aria-hidden="true">⌂</span>Startseite</button>
+        <button class="nav-item" type="button"><span class="nav-icon" aria-hidden="true">◉</span>Live-Karte</button>
+        <button class="nav-item" type="button"><span class="nav-icon" aria-hidden="true">◈</span>Vorfallmonitor</button>
+        <button class="nav-item" type="button"><span class="nav-icon" aria-hidden="true">▤</span>Echtzeitmonitor</button>
+        <button class="nav-item" type="button"><span class="nav-icon" aria-hidden="true">⌕</span>Recherche</button>
+      </nav>
+      <nav class="nav-group" aria-label="System">
+        <p class="nav-label">System</p>
+        <button class="nav-item" type="button"><span class="nav-icon" aria-hidden="true">⌁</span>Systemübersicht</button>
+        <button class="nav-item" type="button"><span class="nav-icon" aria-hidden="true">⚙</span>Einstellungen</button>
+      </nav>
+      <div class="sidebar-foot">QUBITRING · OPERATIONS<br>Version 2.71.1</div>
+    </aside>
+
+    <main>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Operations · Übersicht</p>
+          <h1>Guten Tag, Martin.</h1>
+          <p class="subtitle">Alle wichtigen Ereignisse und Systemsignale auf einen Blick.</p>
+        </div>
+        <div class="date-label" id="today-label">Donnerstag, 10. Dezember 2026</div>
+      </div>
+
+      <section class="welcome-banner" aria-label="Tageszusammenfassung">
+        <div class="welcome-copy">
+          <small>Live-Lagebild</small>
+          <strong>Alles im Blick. Bereit zum Handeln.</strong>
+          <p>Die wichtigsten Ereignisse werden nach Priorität für dich sortiert.</p>
+        </div>
+        <div class="banner-date">
+          <strong id="clock">12:05</strong>
+          <span>Lokale Zeit · GMT+01:00</span>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Kennzahlen">
+        <article class="metric">
+          <div class="metric-top"><span class="metric-label">Offene Ereignisse</span><span class="metric-icon" aria-hidden="true">◷</span></div>
+          <div><span class="metric-value" id="open-count">0</span><span class="metric-note">zu prüfen</span></div>
+        </article>
+        <article class="metric">
+          <div class="metric-top"><span class="metric-label">Bestätigt heute</span><span class="metric-icon" aria-hidden="true">✓</span></div>
+          <div><span class="metric-value" id="confirmed-count">0</span><span class="metric-note good">im Zeitfenster</span></div>
+        </article>
+        <article class="metric">
+          <div class="metric-top"><span class="metric-label">Aktive Kameras</span><span class="metric-icon" aria-hidden="true">▣</span></div>
+          <div><span class="metric-value">11<span style="font-size:17px;color:#8c7974">/11</span></span><span class="metric-note good">online</span></div>
+        </article>
+        <article class="metric">
+          <div class="metric-top"><span class="metric-label">Systemzustand</span><span class="metric-icon" aria-hidden="true">⌁</span></div>
+          <div><span class="metric-value" style="font-size:22px">Stabil</span><span class="metric-note good">alle Dienste aktiv</span></div>
+        </article>
+      </section>
+
+      <div class="content-grid">
+        <section class="card" aria-labelledby="top-events-title">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="top-events-title">Top-Ereignisse</h2>
+              <p class="card-kicker">Nach Priorität sortiert · letzte 24 Stunden</p>
+            </div>
+            <div class="event-controls">
+              <label class="count-control" for="top-count">Anzeigen
+                <select id="top-count" aria-label="Anzahl der Top-Ereignisse">
+                  <option value="3">Top 3</option>
+                  <option value="5" selected>Top 5</option>
+                  <option value="8">Top 8</option>
+                  <option value="10">Top 10</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="filters" role="group" aria-label="Ereignisse filtern">
+            <button class="filter-chip selected" type="button" data-filter="Alle" aria-pressed="true">Alle</button>
+            <button class="filter-chip" type="button" data-filter="Offen" aria-pressed="false">Offen</button>
+            <button class="filter-chip" type="button" data-filter="Bestätigt" aria-pressed="false">Bestätigt</button>
+            <input class="search" id="event-search" type="search" placeholder="Suchen …" aria-label="Ereignisse durchsuchen">
+          </div>
+          <div class="event-list" id="event-list" aria-live="polite"></div>
+          <div class="list-footer">
+            <span id="results-label">0 Ereignisse</span>
+            <strong>Priorität · Neueste zuerst</strong>
+          </div>
+        </section>
+
+        <aside class="right-column" aria-label="Zusätzliche Übersicht">
+          <section class="card activity-card" aria-labelledby="activity-title">
+            <div class="activity-heading">
+              <div>
+                <h2 class="card-title" id="activity-title">Ereignisaktivität</h2>
+                <p class="card-kicker">Erfasste Meldungen pro Tag</p>
+              </div>
+              <span class="period-tag">7 TAGE</span>
+            </div>
+            <div class="chart" role="img" aria-label="Balkendiagramm mit Ereignissen der letzten sieben Tage">
+              <div class="bar-group"><div class="bar" style="height:34%"></div><span class="bar-label">Do</span></div>
+              <div class="bar-group"><div class="bar" style="height:53%"></div><span class="bar-label">Fr</span></div>
+              <div class="bar-group"><div class="bar" style="height:43%"></div><span class="bar-label">Sa</span></div>
+              <div class="bar-group"><div class="bar" style="height:71%"></div><span class="bar-label">So</span></div>
+              <div class="bar-group"><div class="bar" style="height:57%"></div><span class="bar-label">Mo</span></div>
+              <div class="bar-group"><div class="bar" style="height:85%"></div><span class="bar-label">Di</span></div>
+              <div class="bar-group"><div class="bar today" style="height:46%"></div><span class="bar-label">Heute</span></div>
+            </div>
+            <div class="activity-legend"><span>Gesamt letzte 7 Tage</span><strong>42 Meldungen</strong></div>
+          </section>
+
+          <section class="card system-card" aria-labelledby="system-title">
+            <div class="activity-heading">
+              <div>
+                <h2 class="card-title" id="system-title">Systemstatus</h2>
+                <p class="card-kicker">Infrastruktur auf einen Blick</p>
+              </div>
+            </div>
+            <div class="system-row"><span>Kamera-Pipelines</span><span class="system-value"><span class="state-dot" aria-hidden="true"></span>8 live</span></div>
+            <div class="system-row"><span>CPU-Auslastung</span><span>29 %</span></div>
+            <div class="system-row"><span>Speicher</span><span>57 %</span></div>
+            <div class="system-row"><span>Backend-Latenz</span><span class="system-value"><span class="state-dot" aria-hidden="true"></span>122 ms</span></div>
+            <p class="demo-note">Prototyp mit Beispieldaten. Live-Kennzahlen und Ereignisse benötigen eine Anbindung an das Staige-Backend.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const events = [
+      { title: "Person im gesperrten Bereich", location: "Nordtor · Bereich A3", camera: "Kamera 08", time: "12:02", priority: "Hoch", status: "Offen" },
+      { title: "Ungewöhnliche Bewegung erkannt", location: "Lagerhalle · Eingang West", camera: "Kamera 03", time: "11:48", priority: "Hoch", status: "Bestätigt" },
+      { title: "Fahrzeugzufahrt außerhalb der Zeit", location: "Zufahrt Süd", camera: "Kamera 11", time: "11:31", priority: "Mittel", status: "Offen" },
+      { title: "Personengruppe erkannt", location: "Haupteingang · Vorplatz", camera: "Kamera 02", time: "11:16", priority: "Mittel", status: "Bestätigt" },
+      { title: "Bewegung nahe Perimeter", location: "Zaunabschnitt Ost", camera: "Kamera 06", time: "10:54", priority: "Hoch", status: "Offen" },
+      { title: "Objekt im Fluchtweg", location: "Gebäude B · Korridor 2", camera: "Kamera 04", time: "10:38", priority: "Niedrig", status: "Bestätigt" },
+      { title: "Kamera kurzzeitig offline", location: "Parkdeck · Ebene 1", camera: "Kamera 09", time: "10:22", priority: "Mittel", status: "Offen" },
+      { title: "Zutritt nach Betriebsschluss", location: "Seiteneingang · Gebäude C", camera: "Kamera 01", time: "09:57", priority: "Hoch", status: "Bestätigt" },
+      { title: "Verweildauer überschritten", location: "Anlieferung · Tor 4", camera: "Kamera 07", time: "09:41", priority: "Niedrig", status: "Fehlalarm" },
+      { title: "Unbeaufsichtigtes Objekt", location: "Empfang · Lobby", camera: "Kamera 05", time: "09:12", priority: "Mittel", status: "Offen" }
+    ];
+
+    const list = document.querySelector("#event-list");
+    const countSelect = document.querySelector("#top-count");
+    const searchInput = document.querySelector("#event-search");
+    let activeFilter = "Alle";
+
+    function statusClass(status) {
+      if (status === "Bestätigt") return "confirmed";
+      if (status === "Fehlalarm") return "false-alarm";
+      return "open";
+    }
+
+    function priorityClass(priority) {
+      if (priority === "Hoch") return "high";
+      if (priority === "Mittel") return "medium";
+      return "low";
+    }
+
+    function renderEvents() {
+      const query = searchInput.value.trim().toLocaleLowerCase("de");
+      const filtered = events.filter((event) => {
+        const matchesStatus = activeFilter === "Alle" || event.status === activeFilter;
+        const searchable = `${event.title} ${event.location} ${event.camera} ${event.status}`.toLocaleLowerCase("de");
+        return matchesStatus && searchable.includes(query);
+      });
+      const visibleEvents = filtered.slice(0, Number(countSelect.value));
+
+      list.replaceChildren();
+      if (visibleEvents.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Keine passenden Ereignisse gefunden.";
+        list.append(empty);
+      } else {
+        visibleEvents.forEach((event, index) => {
+          const row = document.createElement("article");
+          row.className = "event-row";
+          row.innerHTML = `
+            <span class="rank" aria-label="Rang ${index + 1}">${String(index + 1).padStart(2, "0")}</span>
+            <div class="event-main">
+              <div class="event-title-line">
+                <span class="event-title"></span>
+                <span class="priority ${priorityClass(event.priority)}">${event.priority}</span>
+              </div>
+              <div class="event-meta">
+                <span><span class="mini-icon" aria-hidden="true">⌖</span></span>
+                <span class="location"></span>
+                <span><span class="mini-icon" aria-hidden="true">▣</span></span>
+                <span class="camera"></span>
+              </div>
+            </div>
+            <div class="event-end">
+              <span class="event-time"></span>
+              <span class="status ${statusClass(event.status)}">${event.status}</span>
+            </div>`;
+          row.querySelector(".event-title").textContent = event.title;
+          row.querySelector(".location").textContent = event.location;
+          row.querySelector(".camera").textContent = event.camera;
+          row.querySelector(".event-time").textContent = event.time;
+          list.append(row);
+        });
+      }
+
+      document.querySelector("#results-label").textContent =
+        `${visibleEvents.length} von ${filtered.length} Ereignissen`;
+    }
+
+    document.querySelectorAll(".filter-chip").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll(".filter-chip").forEach((chip) => {
+          const selected = chip === button;
+          chip.classList.toggle("selected", selected);
+          chip.setAttribute("aria-pressed", String(selected));
+        });
+        renderEvents();
+      });
+    });
+
+    countSelect.addEventListener("change", renderEvents);
+    searchInput.addEventListener("input", renderEvents);
+    document.querySelector("#open-count").textContent = events.filter((event) => event.status === "Offen").length;
+    document.querySelector("#confirmed-count").textContent = events.filter((event) => event.status === "Bestätigt").length;
+    renderEvents();
+  </script>
+</body>
+</html>
